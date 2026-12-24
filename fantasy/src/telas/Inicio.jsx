@@ -1,11 +1,12 @@
 import { hora, jogos } from '../dados.js'
-import { ORCAMENTO, SCOUTS, idsDoTime } from '../regras.js'
+import { ORCAMENTO, RODADAS, SCOUTS, idsDoTime } from '../regras.js'
 import { Partida, Varal } from '../pecas.jsx'
 
 const sinal = (n) => (n > 0 ? `+${n}` : `−${-n}`)
 
 export default function Inicio({ estado }) {
   const n = idsDoTime(estado.time).length
+  const fim = estado.historico.length === RODADAS.length
   const abertura = jogos[0]
   const faltam = Math.max(0, Math.ceil((new Date(abertura.inicio) - new Date()) / 864e5))
   return (
@@ -13,8 +14,8 @@ export default function Inicio({ estado }) {
       <section className="capa" style={{ backgroundImage: 'url(./estadios/maracana.webp)' }}>
         <div className="capa-texto">
           <h1>Escale seu onze para a Copa</h1>
-          <p>Escolha 11 jogadoras, dê a braçadeira para uma delas e pontue com o que acontecer em campo.</p>
-          <a className="botao" href="#escalar">{n === 0 ? 'Montar meu time' : n < 11 ? 'Continuar escalando' : 'Ver meu time'}</a>
+          <p>Escolha 11 jogadoras, simule a rodada e siga até a final. Os jogos são os da Copa de verdade; os resultados, sorteados.</p>
+          <a className="botao" href={fim || estado.confirmado ? '#rodada' : '#escalar'}>{fim ? 'Rever a final' : estado.rodada > 1 || estado.confirmado ? `Continuar: ${RODADAS[estado.rodada - 1].nome.toLowerCase()}` : n === 0 ? 'Escalar meu time' : 'Continuar escalando'}</a>
         </div>
       </section>
       <section className="faixa-azul">
@@ -29,10 +30,11 @@ export default function Inicio({ estado }) {
         <div>
           <h2>As regras cabem aqui</h2>
           <ul>
-            <li>Você tem {ORCAMENTO} fichas para 11 jogadoras. Os preços não mudam.</li>
-            <li>Até 3 jogadoras por seleção na fase de grupos. O limite sobe no mata-mata.</li>
+            <li>Você tem {ORCAMENTO} fichas para 11 jogadoras. Quanto maior o overall, mais cara.</li>
+            <li>Até 3 jogadoras por seleção na fase de grupos. No mata-mata, sobem o limite e as fichas.</li>
             <li>A capitã vale pontos em dobro.</li>
-            <li>O time pode mudar inteiro a cada rodada, e fecha no primeiro jogo dela.</li>
+            <li>O time pode mudar inteiro a cada rodada. Quem é eliminada sai da lista.</li>
+            <li>São sete rodadas até a final. Vence a liga quem somar mais pontos.</li>
           </ul>
         </div>
         <table>

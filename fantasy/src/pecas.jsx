@@ -1,4 +1,4 @@
-import { selecoes } from './dados.js'
+import { nomeVaga, selecoes } from './dados.js'
 
 export function Bandeira({ codigo, tamanho = 20 }) {
   const s = selecoes[codigo]
@@ -27,6 +27,11 @@ export function Foto({ jogadora: j, tamanho = 56 }) {
   )
 }
 
+// Nota geral, em três faixas de cor.
+export function Nota({ valor }) {
+  return <span className={`nota ${valor >= 85 ? 'ouro' : valor >= 75 ? 'azulada' : ''}`} aria-label={`overall ${valor}`}>{valor}</span>
+}
+
 const CORES = ['#ffc91f', '#ffffff', '#0e9a56', '#ff5a4e']
 
 // Varal: cada bandeirinha cheia é uma jogadora escalada.
@@ -49,7 +54,15 @@ export function Varal({ cheias }) {
   )
 }
 
-export function Partida({ jogo, placar }) {
-  const lado = (c) => <span className="lado"><Bandeira codigo={c} tamanho={26} /><b>{selecoes[c].nome}</b></span>
-  return <div className="partida">{lado(jogo.casa)}<span className="placar">{placar ? `${placar[0]} × ${placar[1]}` : '×'}</span>{lado(jogo.fora)}</div>
+export function Partida({ jogo, placar, desempate, tamanho = 26 }) {
+  const lado = (c, vaga) => (c
+    ? <span className="lado"><Bandeira codigo={c} tamanho={tamanho} /><b>{selecoes[c].nome}</b></span>
+    : <span className="lado vaga-chave"><b>{nomeVaga(vaga)}</b></span>)
+  return (
+    <div className="partida">
+      {lado(jogo.casa, jogo.a)}
+      <span className="placar">{placar ? `${placar[0]} × ${placar[1]}` : '×'}{desempate && <small>{desempate[0]} a {desempate[1]} nos pênaltis</small>}</span>
+      {lado(jogo.fora, jogo.b)}
+    </div>
+  )
 }
