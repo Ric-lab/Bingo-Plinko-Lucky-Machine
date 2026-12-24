@@ -10,6 +10,12 @@ npm test        # regras, dados e simulação
 npm run build   # gera dist/, que roda em qualquer hospedagem estática
 ```
 
+## GitHub Pages
+
+O Pages do repositório serve a pasta `docs/` da `master`. Para atualizar o jogo publicado, rode `npm run build:pages` (gera `docs/escalada/`), faça commit e leve para a `master`. Endereço: https://ric-lab.github.io/Bingo-Plinko-Lucky-Machine/escalada/
+
+A página pede para não aparecer em buscadores (`noindex`), mas é pública para quem tiver o link.
+
 ## O que é real e o que é demonstração
 
 | Parte | Situação |
