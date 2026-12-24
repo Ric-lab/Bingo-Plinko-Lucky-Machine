@@ -1,16 +1,18 @@
 import { useState } from 'react'
 import { nomeSelecao, porId } from '../dados.js'
 import { RODADAS } from '../regras.js'
-import { capitasDaGalera, selecaoDaRodada } from '../liga.js'
+import { capitasDaGalera, onzeDaRodada } from '../liga.js'
 import { Foto } from '../pecas.jsx'
 
 const pct = (n) => `${Math.round(n * 100)}%`
 
 export default function Telao({ estado, ir }) {
   const [quadro, setQuadro] = useState('capitas')
-  const { rodada } = estado
-  const capitas = capitasDaGalera(rodada)
-  const [craque, ...demais] = [...selecaoDaRodada(rodada)].sort((a, b) => b.pontos - a.pontos)
+  const { semente } = estado
+  const jogadas = estado.historico.length
+  const rodada = Math.max(1, jogadas)
+  const capitas = capitasDaGalera(semente, estado.rodada)
+  const [craque, ...demais] = [...onzeDaRodada(semente, rodada)].sort((a, b) => b.pontos - a.pontos)
   return (
     <main className="telao-pagina">
       <div className="telao" style={{ backgroundImage: 'url(./estadios/maracana.webp)' }}>
@@ -29,7 +31,7 @@ export default function Telao({ estado, ir }) {
           </section>
         ) : (
           <section>
-            <h1>O onze da {RODADAS[rodada - 1].nome.toLowerCase()}</h1>
+            <h1>{rodada === 7 ? 'O onze da decisão' : rodada > 3 ? `O onze das ${RODADAS[rodada - 1].nome.toLowerCase()}` : `O onze da rodada ${rodada}`}</h1>
             <div className="onze">
               <div className="craque"><Foto jogadora={porId[craque.id]} tamanho={190} /><b>{porId[craque.id].nome}</b><span>{nomeSelecao(porId[craque.id].selecao)}</span><strong>{craque.pontos} pontos</strong></div>
               <ul>{demais.map((d) => <li key={d.id}><Foto jogadora={porId[d.id]} tamanho={68} /><b>{porId[d.id].curto}</b><span>{d.pontos}</span></li>)}</ul>
@@ -41,11 +43,11 @@ export default function Telao({ estado, ir }) {
       <div className="controles">
         <div className="abas" role="group" aria-label="Quadro">
           <button aria-pressed={quadro === 'capitas'} onClick={() => setQuadro('capitas')}>Capitãs</button>
-          <button aria-pressed={quadro === 'onze'} onClick={() => setQuadro('onze')}>Onze da rodada</button>
+          <button disabled={!jogadas} aria-pressed={quadro === 'onze'} onClick={() => setQuadro('onze')}>Onze da rodada</button>
         </div>
         <button className="contorno" onClick={() => ir('inicio')}>Voltar ao jogo</button>
       </div>
-      <p className="nota">Quadros em 16:9 para entrar na transmissão. As porcentagens são inventadas para a demonstração.</p>
+      <p className="rodape-telao">Quadros em 16:9 para entrar na transmissão. As porcentagens são inventadas para a demonstração.{!jogadas && ' O onze aparece depois da primeira rodada.'}</p>
     </main>
   )
 }

@@ -1,7 +1,7 @@
 import { escolherPorPeso, sorteador } from './regras.js'
 
 // Simulação para a demonstração. Em produção, este módulo dá lugar ao provedor de dados
-// (ou ao painel manual), desde que devolva o mesmo formato: { placares, eventos, scouts }.
+// (ou ao painel manual), desde que devolva o mesmo formato: { placares, desempates, eventos, scouts }.
 
 const ESCALA = { GK: 1, DF: 4, MF: 3, FW: 3 }
 const PESO_GOL = { GK: 0, DF: 0.6, MF: 1.6, FW: 4 }
@@ -13,6 +13,20 @@ function gols(media, rnd) {
   let p = rnd()
   while (p > L) { k++; p *= rnd() }
   return Math.min(k, 7)
+}
+
+function penaltis(f, rnd) {
+  const chance = f.map((x, i) => 0.74 + (x - f[1 - i]) * 0.008)
+  const p = [0, 0]
+  for (let i = 0; i < 5; i++) {
+    for (const l of [0, 1]) {
+      const restam = [5 - i - (l ? 1 : 0), 5 - i]
+      if (p[0] > p[1] + restam[1] || p[1] > p[0] + restam[0]) return p
+      if (rnd() < chance[l]) p[l]++
+    }
+  }
+  while (p[0] === p[1]) { const c = [0, 1].map((l) => rnd() < chance[l]); if (c[0] !== c[1]) p[c[0] ? 0 : 1]++; else if (c[0]) { p[0]++; p[1]++ } }
+  return p
 }
 
 function escalar(selecao, jogadoras, rnd) {
@@ -30,6 +44,7 @@ function escalar(selecao, jogadoras, rnd) {
 
 export function simularRodada({ jogos, jogadoras, forca, semente }) {
   const placares = {}
+  const desempates = {}
   const eventos = []
   const scouts = {}
   const marca = (id, scout) => {
@@ -49,6 +64,9 @@ export function simularRodada({ jogos, jogadoras, forca, semente }) {
       eventos.push({ jogo: jogo.id, inicio: jogo.inicio, minuto, scout, jogadora: j.id, ...extra })
     }
 
+    // No mata-mata, empate vai para os pênaltis (a simulação pula a prorrogação).
+    if (jogo.rodada > 3 && placar[0] === placar[1]) desempates[jogo.id] = penaltis(f, rnd)
+
     lados.forEach((selecao, i) => {
       onze[i].forEach((j) => lanca(0, 'jogou', j))
       for (let g = 0; g < placar[i]; g++) {
@@ -62,9 +80,11 @@ export function simularRodada({ jogos, jogadoras, forca, semente }) {
         }
       }
       onze[i].forEach((j) => { if (rnd() < 0.09) lanca(15 + Math.floor(rnd() * 75), 'amarelo', j) })
+      if (onze[i].length && rnd() < 0.05) lanca(10 + Math.floor(rnd() * 80), 'penaltiDefendido', onze[i].find((j) => j.pos === 'GK'))
+      if (onze[i].length && rnd() < 0.03) lanca(40 + Math.floor(rnd() * 50), 'vermelho', escolherPorPeso(onze[i], (j) => (j.pos === 'GK' ? 0.2 : 1), rnd))
       if (placar[1 - i] === 0) onze[i].filter((j) => j.pos === 'GK' || j.pos === 'DF').forEach((j) => lanca(90, 'semSofrer', j))
     })
   }
   eventos.sort((a, b) => a.inicio.localeCompare(b.inicio) || a.jogo.localeCompare(b.jogo) || a.minuto - b.minuto)
-  return { placares, eventos, scouts }
+  return { placares, desempates, eventos, scouts }
 }
